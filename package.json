@@ -1,0 +1,12 @@
+{
+  "name": "better-youtube-lyrics",
+  "version": "1.0.0",
+  "description": "Better YouTube Lyrics - Chrome Extension with unit tests",
+  "type": "commonjs",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.0"
+  }
+}
