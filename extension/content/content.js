@@ -10,14 +10,14 @@ let syncProfile = null;
 function initOverlay() {
   if (overlay) return;
   
-  overlay = new LyricsOverlay();
+  const tempOverlay = new LyricsOverlay();
   
   // Load settings
   ExtensionStorage.getSettings().then((settings) => {
-    overlay.init(settings);
+    tempOverlay.init(settings);
     
     // Wire up overlay callbacks
-    overlay.onLineClick = (lyricTime) => {
+    tempOverlay.onLineClick = (lyricTime) => {
       if (videoEl && syncProfile) {
         const targetVideoTime = SyncEngine.getVideoTime(
           lyricTime,
@@ -28,25 +28,28 @@ function initOverlay() {
       }
     };
     
-    overlay.onNudgeOffset = (delta) => {
+    tempOverlay.onNudgeOffset = (delta) => {
       nudgeGlobalOffset(delta);
     };
     
-    overlay.onToggleVisibility = (visible) => {
+    tempOverlay.onToggleVisibility = (visible) => {
       toggleOverlayVisibility(visible);
     };
     
-    overlay.onSettingsChange = (newSettings) => {
+    tempOverlay.onSettingsChange = (newSettings) => {
       ExtensionStorage.saveSettings(newSettings);
     };
 
-    overlay.onAnchorTrigger = () => {
+    tempOverlay.onAnchorTrigger = () => {
       triggerAnchorHotkey();
     };
 
-    overlay.onManualSearch = ({ trackName, artistName }) => {
+    tempOverlay.onManualSearch = ({ trackName, artistName }) => {
       performManualLyricsSearch(trackName, artistName);
     };
+
+    // Assign to global variable once fully initialized
+    overlay = tempOverlay;
 
     // Run first navigation check
     handleNavigation();
@@ -330,7 +333,7 @@ function nudgeGlobalOffset(delta) {
 
 // Toggles overlay visibility
 function toggleOverlayVisibility(visible) {
-  const newVisibility = (visible !== undefined) ? visible : !overlay.isVisible;
+  const newVisibility = (visible !== undefined) ? visible : (overlay ? !overlay.isVisible : true);
   
   if (overlay) {
     overlay.setVisible(newVisibility);
